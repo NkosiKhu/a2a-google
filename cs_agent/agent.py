@@ -4,11 +4,12 @@ import os
 from pathlib import Path
 
 from google.adk.agents import LlmAgent
+from google.adk.models.lite_llm import LiteLlm
 
 from env_toolset import EnvApiToolset
 from rag_tools import kb_search_bm25, kb_search_vector
 
-MODEL = os.environ.get("MODEL", "gemini-3.5-flash")
+MODEL = os.environ.get("MODEL", "openrouter/google/gemini-3.5-flash")
 POLICY_PATH = Path(os.environ.get("KB_POLICY_PATH", "/app/kb/policy.md"))
 
 RAG_GUIDANCE = """
@@ -40,7 +41,7 @@ unless the customer confirms they are also disputed.
 
 root_agent = LlmAgent(
     name="cs_agent",
-    model=MODEL,
+    model=LiteLlm(model=MODEL),
     instruction=POLICY_PATH.read_text() + RAG_GUIDANCE,
     tools=[EnvApiToolset(), kb_search_bm25, kb_search_vector],
 )

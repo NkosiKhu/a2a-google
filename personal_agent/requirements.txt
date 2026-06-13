@@ -5,3 +5,4 @@ uvicorn>=0.34
 arize-phoenix-otel
 openinference-instrumentation-google-adk
 opentelemetry-exporter-otlp-proto-http
+litellm>=1.83.10

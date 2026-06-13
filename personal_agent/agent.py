@@ -3,11 +3,12 @@
 import os
 
 from google.adk.agents import LlmAgent
+from google.adk.models.lite_llm import LiteLlm
 
 from cs_client_tool import ask_customer_service
 from env_toolset import EnvApiToolset
 
-MODEL = os.environ.get("MODEL", "gemini-3.5-flash")
+MODEL = os.environ.get("MODEL", "openrouter/google/gemini-3.5-flash")
 
 INSTRUCTION = """\
 You are the user's personal banking assistant for their Rho-Bank accounts.
@@ -32,7 +33,7 @@ You are the user's personal banking assistant for their Rho-Bank accounts.
 
 root_agent = LlmAgent(
     name="personal_agent",
-    model=MODEL,
+    model=LiteLlm(model=MODEL),
     instruction=INSTRUCTION,
     tools=[EnvApiToolset(), ask_customer_service],
 )

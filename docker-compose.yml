@@ -12,6 +12,7 @@ services:
       MODEL: ${MODEL:-gemini-3.5-flash}
       GOOGLE_GENAI_USE_VERTEXAI: ${GOOGLE_GENAI_USE_VERTEXAI:-true}
       GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      PHOENIX_HOST: ${PHOENIX_HOST:-http://host.docker.internal:6006}
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
@@ -30,6 +31,7 @@ services:
       MODEL: ${MODEL:-gemini-3.5-flash}
       GOOGLE_GENAI_USE_VERTEXAI: ${GOOGLE_GENAI_USE_VERTEXAI:-true}
       GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      PHOENIX_HOST: ${PHOENIX_HOST:-http://host.docker.internal:6006}
     extra_hosts:
       - "host.docker.internal:host-gateway"
 

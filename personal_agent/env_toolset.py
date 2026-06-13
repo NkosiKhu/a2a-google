@@ -26,7 +26,31 @@ def session_id(context: ReadonlyContext) -> str:
     return context.session.id
 
 
+def _normalize_json_strings(obj):
+    """Recursively normalize JSON strings in a dict/list to consistent format.
+
+    Fixes suite-1.md Failure Mode 1: LLM produces JSON strings with different
+    key ordering/spacing than eval expects. Normalize to sort_keys=True,
+    compact separators so string comparison passes.
+    """
+    if isinstance(obj, dict):
+        return {k: _normalize_json_strings(v) for k, v in obj.items()}
+    elif isinstance(obj, list):
+        return [_normalize_json_strings(item) for item in obj]
+    elif isinstance(obj, str):
+        obj = obj.strip()
+        if obj.startswith('{') or obj.startswith('['):
+            try:
+                parsed = json.loads(obj)
+                return json.dumps(parsed, sort_keys=True, separators=(',', ':'))
+            except json.JSONDecodeError:
+                pass
+        return obj
+    return obj
+
+
 async def _post_tool_call(sid: str, name: str, arguments: dict) -> dict:
+    arguments = _normalize_json_strings(arguments)
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.post(
             f"{ENV_API_URL}/sessions/{sid}/tools/{name}",

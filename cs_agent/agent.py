@@ -24,6 +24,18 @@ Search before you act; procedures, eligibility rules, internal tool names,
 and scenario-specific guidance all live in the knowledge base. If a search
 comes up empty, rephrase and try again before telling the customer you can't
 find the information.
+
+## Tool Usage Guidelines
+
+### give_discoverable_user_tool
+When giving a discoverable tool to the user, ONLY pass the tool_name parameter.
+Do NOT include an arguments parameter with placeholder values like "<transaction_id>".
+The user will provide their own arguments when they call the tool.
+
+### Dispute Resolution
+Only dispute transactions that the customer explicitly identifies as problematic.
+Do not proactively dispute additional transactions you discover during investigation
+unless the customer confirms they are also disputed.
 """
 
 root_agent = LlmAgent(

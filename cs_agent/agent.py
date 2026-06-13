@@ -41,7 +41,7 @@ unless the customer confirms they are also disputed.
 
 root_agent = LlmAgent(
     name="cs_agent",
-    model=LiteLlm(model=MODEL),
+    model=LiteLlm(model=MODEL, api_key=os.environ.get("OPENROUTER_API_KEY")),
     instruction=POLICY_PATH.read_text() + RAG_GUIDANCE,
     tools=[EnvApiToolset(), kb_search_bm25, kb_search_vector],
 )

@@ -33,7 +33,7 @@ You are the user's personal banking assistant for their Rho-Bank accounts.
 
 root_agent = LlmAgent(
     name="personal_agent",
-    model=LiteLlm(model=MODEL),
+    model=LiteLlm(model=MODEL, api_key=os.environ.get("OPENROUTER_API_KEY")),
     instruction=INSTRUCTION,
     tools=[EnvApiToolset(), ask_customer_service],
 )

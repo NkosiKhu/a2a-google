@@ -35,6 +35,11 @@ _model_kwargs: dict = {"model": MODEL}
 if MODEL.startswith("openrouter/"):
     _model_kwargs["api_key"] = os.environ.get("OPENROUTER_API_KEY")
     _model_kwargs["api_base"] = "https://openrouter.ai/api/v1"
+    # gemini-3.5-flash on OpenRouter has mandatory reasoning; "low" effort cuts
+    # reasoning tokens ~60% and keeps turns well under the 300s per-turn budget.
+    # (OpenRouter's native `reasoning` object via extra_body — the OpenAI-style
+    # `reasoning_effort` param is rejected by litellm for this model.)
+    _model_kwargs["extra_body"] = {"reasoning": {"effort": "low"}}
 
 root_agent = LlmAgent(
     name="personal_agent",

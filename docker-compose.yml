@@ -13,6 +13,9 @@ services:
       GOOGLE_GENAI_USE_VERTEXAI: ${GOOGLE_GENAI_USE_VERTEXAI:-true}
       GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      # LiteLLM's default aiohttp transport throws ServerDisconnectedError against
+      # OpenRouter from inside Docker; force the httpx transport instead.
+      DISABLE_AIOHTTP_TRANSPORT: "True"
       PHOENIX_HOST: ${PHOENIX_HOST:-http://host.docker.internal:6006}
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -33,6 +36,9 @@ services:
       GOOGLE_GENAI_USE_VERTEXAI: ${GOOGLE_GENAI_USE_VERTEXAI:-true}
       GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      # LiteLLM's default aiohttp transport throws ServerDisconnectedError against
+      # OpenRouter from inside Docker; force the httpx transport instead.
+      DISABLE_AIOHTTP_TRANSPORT: "True"
       PHOENIX_HOST: ${PHOENIX_HOST:-http://host.docker.internal:6006}
     extra_hosts:
       - "host.docker.internal:host-gateway"

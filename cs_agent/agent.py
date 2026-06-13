@@ -9,7 +9,7 @@ from google.adk.models.lite_llm import LiteLlm
 from env_toolset import EnvApiToolset
 from rag_tools import kb_search_bm25, kb_search_vector
 
-MODEL = os.environ.get("MODEL", "openrouter/google/gemini-3.5-flash")
+MODEL = os.environ.get("MODEL", "google/gemini-3.5-flash")
 POLICY_PATH = Path(os.environ.get("KB_POLICY_PATH", "/app/kb/policy.md"))
 
 RAG_GUIDANCE = """
@@ -39,9 +39,14 @@ Do not proactively dispute additional transactions you discover during investiga
 unless the customer confirms they are also disputed.
 """
 
+_model_kwargs: dict = {"model": MODEL}
+if MODEL.startswith("openrouter/"):
+    _model_kwargs["api_key"] = os.environ.get("OPENROUTER_API_KEY")
+    _model_kwargs["api_base"] = "https://openrouter.ai/api/v1"
+
 root_agent = LlmAgent(
     name="cs_agent",
-    model=LiteLlm(model=MODEL, api_key=os.environ.get("OPENROUTER_API_KEY")),
+    model=LiteLlm(**_model_kwargs),
     instruction=POLICY_PATH.read_text() + RAG_GUIDANCE,
     tools=[EnvApiToolset(), kb_search_bm25, kb_search_vector],
 )

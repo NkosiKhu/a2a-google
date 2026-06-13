@@ -8,7 +8,7 @@ from google.adk.models.lite_llm import LiteLlm
 from cs_client_tool import ask_customer_service
 from env_toolset import EnvApiToolset
 
-MODEL = os.environ.get("MODEL", "openrouter/google/gemini-3.5-flash")
+MODEL = os.environ.get("MODEL", "google/gemini-3.5-flash")
 
 INSTRUCTION = """\
 You are the user's personal banking assistant for their Rho-Bank accounts.
@@ -31,9 +31,14 @@ You are the user's personal banking assistant for their Rho-Bank accounts.
 - Be concise, accurate, and never invent account details or policies.
 """
 
+_model_kwargs: dict = {"model": MODEL}
+if MODEL.startswith("openrouter/"):
+    _model_kwargs["api_key"] = os.environ.get("OPENROUTER_API_KEY")
+    _model_kwargs["api_base"] = "https://openrouter.ai/api/v1"
+
 root_agent = LlmAgent(
     name="personal_agent",
-    model=LiteLlm(model=MODEL, api_key=os.environ.get("OPENROUTER_API_KEY")),
+    model=LiteLlm(**_model_kwargs),
     instruction=INSTRUCTION,
     tools=[EnvApiToolset(), ask_customer_service],
 )

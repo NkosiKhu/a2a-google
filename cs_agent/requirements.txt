@@ -7,4 +7,4 @@ google-genai>=1.0
 arize-phoenix-otel
 openinference-instrumentation-google-adk
 opentelemetry-exporter-otlp-proto-http
-litellm>=1.83.10
+graphqlite>=0.6.0

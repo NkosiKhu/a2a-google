@@ -3,12 +3,11 @@
 import os
 
 from google.adk.agents import LlmAgent
-from google.adk.models.lite_llm import LiteLlm
 
 from cs_client_tool import ask_customer_service
 from env_toolset import EnvApiToolset
 
-MODEL = os.environ.get("MODEL", "google/gemini-3.5-flash")
+MODEL = os.environ.get("MODEL", "gemini-3.5-flash")
 
 INSTRUCTION = """\
 You are the user's personal banking assistant for their Rho-Bank accounts.
@@ -31,19 +30,9 @@ You are the user's personal banking assistant for their Rho-Bank accounts.
 - Be concise, accurate, and never invent account details or policies.
 """
 
-_model_kwargs: dict = {"model": MODEL}
-if MODEL.startswith("openrouter/"):
-    _model_kwargs["api_key"] = os.environ.get("OPENROUTER_API_KEY")
-    _model_kwargs["api_base"] = "https://openrouter.ai/api/v1"
-    # gemini-3.5-flash on OpenRouter has mandatory reasoning; "low" effort cuts
-    # reasoning tokens ~60% and keeps turns well under the 300s per-turn budget.
-    # (OpenRouter's native `reasoning` object via extra_body — the OpenAI-style
-    # `reasoning_effort` param is rejected by litellm for this model.)
-    _model_kwargs["extra_body"] = {"reasoning": {"effort": "low"}}
-
 root_agent = LlmAgent(
     name="personal_agent",
-    model=LiteLlm(**_model_kwargs),
+    model=MODEL,
     instruction=INSTRUCTION,
     tools=[EnvApiToolset(), ask_customer_service],
 )

@@ -4,12 +4,21 @@ import os
 from pathlib import Path
 
 from google.adk.agents import LlmAgent
-from google.adk.models.lite_llm import LiteLlm
 
 from env_toolset import EnvApiToolset
 from rag_tools import kb_search_bm25, kb_search_vector
 
-MODEL = os.environ.get("MODEL", "google/gemini-3.5-flash")
+# Knowledge-graph tools are additive: if graphqlite or the prebuilt graph is
+# unavailable, the agent still runs with BM25 + vector search.
+_graph_tools = []
+try:
+    from graph_tools import kb_graph_query, kb_list_products
+
+    _graph_tools = [kb_graph_query, kb_list_products]
+except Exception as _e:  # pragma: no cover
+    print(f"[cs_agent] knowledge-graph tools disabled: {_e}")
+
+MODEL = os.environ.get("MODEL", "gemini-3.5-flash")
 POLICY_PATH = Path(os.environ.get("KB_POLICY_PATH", "/app/kb/policy.md"))
 
 RAG_GUIDANCE = """
@@ -26,6 +35,17 @@ and scenario-specific guidance all live in the knowledge base. If a search
 comes up empty, rephrase and try again before telling the customer you can't
 find the information.
 
+### Knowledge graph (relationships between products)
+- kb_list_products(category): list products, optionally within one category
+  (e.g. "Credit Cards", "Savings Accounts", "Subscriptions"). Use this for
+  "what do you offer" and comparison questions so you don't miss an option.
+- kb_graph_query(cypher): run read-only Cypher over the product graph.
+  Schema: (:Document {id,title,content})-[:DESCRIBES]->(:Product)-[:IN_CATEGORY]->(:Category).
+  e.g. to read every doc about one product:
+  "MATCH (d:Document)-[:DESCRIBES]->(p:Product {name:'Gold Rewards Card'}) RETURN d.title, d.content"
+  Prefer the graph to enumerate/compare products and gather all of a product's
+  documents; use kb_search_vector/kb_search_bm25 for free-text lookups.
+
 ## Tool Usage Guidelines
 
 ### give_discoverable_user_tool
@@ -39,19 +59,9 @@ Do not proactively dispute additional transactions you discover during investiga
 unless the customer confirms they are also disputed.
 """
 
-_model_kwargs: dict = {"model": MODEL}
-if MODEL.startswith("openrouter/"):
-    _model_kwargs["api_key"] = os.environ.get("OPENROUTER_API_KEY")
-    _model_kwargs["api_base"] = "https://openrouter.ai/api/v1"
-    # gemini-3.5-flash on OpenRouter has mandatory reasoning; "low" effort cuts
-    # reasoning tokens ~60% and keeps turns well under the 300s per-turn budget.
-    # (OpenRouter's native `reasoning` object via extra_body — the OpenAI-style
-    # `reasoning_effort` param is rejected by litellm for this model.)
-    _model_kwargs["extra_body"] = {"reasoning": {"effort": "low"}}
-
 root_agent = LlmAgent(
     name="cs_agent",
-    model=LiteLlm(**_model_kwargs),
+    model=MODEL,
     instruction=POLICY_PATH.read_text() + RAG_GUIDANCE,
-    tools=[EnvApiToolset(), kb_search_bm25, kb_search_vector],
+    tools=[EnvApiToolset(), kb_search_bm25, kb_search_vector, *_graph_tools],
 )

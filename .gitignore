@@ -3,3 +3,6 @@ __pycache__/
 
 # Generated embedding cache (regenerate with cs_agent/precompute_embeddings.py)
 kb/embeddings.json
+
+# Knowledge graph built at image build (regenerate with cs_agent/build_graph.py)
+kb/kb_graph.db
